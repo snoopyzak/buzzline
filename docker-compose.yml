@@ -1,0 +1,62 @@
+name: buzzline
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: buzzline
+      POSTGRES_USER: buzzline
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-buzzline}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U buzzline -d buzzline"]
+      interval: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/buzzline
+      DATABASE_USER: buzzline
+      DATABASE_PASSWORD: ${DB_PASSWORD:-buzzline}
+      JWT_SECRET: ${JWT_SECRET:-local-demo-secret-please-change-me-in-production}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - "${PORT:-8080}:80"
+    depends_on:
+      server:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - server
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/buzzline.json
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  db-data:
