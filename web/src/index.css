@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/outfit";
+
+@theme {
+  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka Variable", "Outfit Variable", ui-rounded, sans-serif;
+  --color-night: #140b33;
+  --color-ink: #1d1147;
+  --color-pink: #ff4f8b;
+  --color-violet: #7c5cff;
+  --color-sun: #ffcc33;
+}
+
+html { background: var(--color-night); }
+body { margin: 0; color: white; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+
+/* Stage backdrop: two slow spotlights over a deep night gradient. */
+.stage {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(255, 79, 139, 0.22), transparent 60%),
+    radial-gradient(1000px 700px at 110% 0%, rgba(124, 92, 255, 0.28), transparent 60%),
+    radial-gradient(900px 600px at 50% 120%, rgba(20, 184, 166, 0.16), transparent 60%),
+    linear-gradient(180deg, #170c3d 0%, #120930 100%);
+}
+.stage::before, .stage::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  width: 40vmax;
+  height: 140vmax;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+  transform-origin: top center;
+}
+.stage::before { left: 8%; animation: sweep 14s ease-in-out infinite alternate; }
+.stage::after { right: 8%; animation: sweep 17s ease-in-out infinite alternate-reverse; }
+@keyframes sweep { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+@media (prefers-reduced-motion: reduce) { .stage::before, .stage::after { animation: none; } }
+
+.glass {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.pop-in { animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  10% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+  100% { transform: translateY(-70vh) scale(1); opacity: 0; }
+}
+.float-up { animation: floatUp 3.2s ease-out forwards; }
+
+@keyframes wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.wiggle { animation: wiggle 1.6s ease-in-out infinite; }
+
+@keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.shimmer-text {
+  background: linear-gradient(90deg, #fff, #ffcc33, #ff4f8b, #7c5cff, #fff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
